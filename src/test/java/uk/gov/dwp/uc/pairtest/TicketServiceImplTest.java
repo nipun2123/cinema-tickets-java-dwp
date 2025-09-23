@@ -20,6 +20,8 @@ class TicketServiceImplTest {
     void tearDown() {
     }
 
+//   ------------- Invalid Paths --------------
+
     @Test
     void purchaseTickets_shouldThrowWhenAccountIdLessThanOrEqualToZero() {
         assertThrows(InvalidPurchaseException.class,
