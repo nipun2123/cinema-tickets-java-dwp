@@ -9,7 +9,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Objects;
 
-public class TicketServiceImpl implements TicketService {
+public final class TicketServiceImpl implements TicketService {
     /**
      * Should only have private methods other than the one below.
      */
