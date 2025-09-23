@@ -3,13 +3,13 @@ package uk.gov.dwp.uc.pairtest;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import thirdparty.paymentgateway.TicketPaymentService;
 import thirdparty.seatbooking.SeatReservationService;
 import uk.gov.dwp.uc.pairtest.domain.TicketTypeRequest;
 import uk.gov.dwp.uc.pairtest.exception.InvalidPurchaseException;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+
 
 class TicketServiceImplTest {
 
@@ -20,9 +20,9 @@ class TicketServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        ticketPaymentService = Mockito.mock(TicketPaymentService.class);
-        seatReservationService = Mockito.mock(SeatReservationService.class);
-        ticketService = new TicketServiceImpl();
+        ticketPaymentService = mock(TicketPaymentService.class);
+        seatReservationService = mock(SeatReservationService.class);
+        ticketService = new TicketServiceImpl(ticketPaymentService, seatReservationService);
     }
 
     @AfterEach
@@ -144,9 +144,8 @@ class TicketServiceImplTest {
 
         ticketService.purchaseTickets(999L, adultTicket);
 
-        verify(ticketPaymentService, times(1)).makePayment(999L, 50);
-        verify(seatReservationService, times(1)).reserveSeat(999L, 2);
-        verifyNoInteractions(ticketPaymentService, seatReservationService);
+        verify(ticketPaymentService).makePayment(999L, 5000);
+        verify(seatReservationService).reserveSeat(999L, 2);
     }
 
     @Test
@@ -156,9 +155,8 @@ class TicketServiceImplTest {
 
         ticketService.purchaseTickets(999L, adultTicket, childTicket);
 
-        verify(ticketPaymentService, times(1)).makePayment(999L, 65);
+        verify(ticketPaymentService, times(1)).makePayment(999L, 6500);
         verify(seatReservationService, times(1)).reserveSeat(999L, 3);
-        verifyNoInteractions(ticketPaymentService, seatReservationService);
     }
 
     @Test
@@ -168,9 +166,8 @@ class TicketServiceImplTest {
 
         ticketService.purchaseTickets(999L, adultTicket, infantTicket);
 
-        verify(ticketPaymentService, times(1)).makePayment(999L, 50);
+        verify(ticketPaymentService, times(1)).makePayment(999L, 5000);
         verify(seatReservationService, times(1)).reserveSeat(999L, 2);
-        verifyNoInteractions(ticketPaymentService, seatReservationService);
     }
 
     @Test
@@ -181,10 +178,7 @@ class TicketServiceImplTest {
 
         ticketService.purchaseTickets(999L, adultTicket, childTicket, infantTicket);
 
-        verify(ticketPaymentService, times(1)).makePayment(999L, 65);
+        verify(ticketPaymentService, times(1)).makePayment(999L, 6500);
         verify(seatReservationService, times(1)).reserveSeat(999L, 3);
-        verifyNoInteractions(ticketPaymentService, seatReservationService);
     }
-
-
 }
