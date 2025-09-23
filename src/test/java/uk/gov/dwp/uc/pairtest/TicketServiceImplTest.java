@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import thirdparty.paymentgateway.TicketPaymentService;
 import thirdparty.seatbooking.SeatReservationService;
+import uk.gov.dwp.uc.pairtest.domain.TicketType;
 import uk.gov.dwp.uc.pairtest.domain.TicketTypeRequest;
 import uk.gov.dwp.uc.pairtest.exception.InvalidPurchaseException;
 import static org.junit.jupiter.api.Assertions.*;
@@ -34,13 +35,13 @@ class TicketServiceImplTest {
     @Test
     void purchaseTickets_shouldThrowWhenAccountIdLessThanOrEqualToZero() {
         assertThrows(InvalidPurchaseException.class,
-                () -> ticketService.purchaseTickets(0L, new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 1)));
+                () -> ticketService.purchaseTickets(0L, new TicketTypeRequest(TicketType.ADULT, 1)));
     }
 
     @Test
     void purchaseTickets_shouldThrowWhenAccountIdIsNull() {
         assertThrows(InvalidPurchaseException.class,
-                () -> ticketService.purchaseTickets(null, new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 1)));
+                () -> ticketService.purchaseTickets(null, new TicketTypeRequest(TicketType.ADULT, 1)));
     }
 
     @Test
@@ -57,33 +58,33 @@ class TicketServiceImplTest {
     void purchaseTickets_shouldThrowWhenAllTicketCountsAreZero() {
         assertThrows(InvalidPurchaseException.class,
                 () -> ticketService.purchaseTickets(1L,
-                        new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 0),
-                        new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 0),
-                        new TicketTypeRequest(TicketTypeRequest.Type.INFANT, 0)));
+                        new TicketTypeRequest(TicketType.ADULT, 0),
+                        new TicketTypeRequest(TicketType.CHILD, 0),
+                        new TicketTypeRequest(TicketType.INFANT, 0)));
     }
 
     @Test
     void purchaseTickets_shouldThrowWhenTotalTicketsExceeds25() {
         assertThrows(InvalidPurchaseException.class,
                 () -> ticketService.purchaseTickets(1L,
-                        new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 20),
-                        new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 6)));
+                        new TicketTypeRequest(TicketType.ADULT, 20),
+                        new TicketTypeRequest(TicketType.CHILD, 6)));
     }
 
     @Test
     void purchaseTickets_shouldThrowWhenPurchaseWithoutAdultTicket() {
         assertThrows(InvalidPurchaseException.class,
                 () -> ticketService.purchaseTickets(1L,
-                        new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 1),
-                        new TicketTypeRequest(TicketTypeRequest.Type.INFANT, 1)));
+                        new TicketTypeRequest(TicketType.CHILD, 1),
+                        new TicketTypeRequest(TicketType.INFANT, 1)));
     }
 
     @Test
     void purchaseTickets_shouldThrowWhenTicketCountsAreNegative() {
         assertThrows(IllegalArgumentException.class,
                 () -> ticketService.purchaseTickets(1L,
-                        new TicketTypeRequest(TicketTypeRequest.Type.ADULT, -1),
-                        new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 1)));
+                        new TicketTypeRequest(TicketType.ADULT, -1),
+                        new TicketTypeRequest(TicketType.CHILD, 1)));
     }
 
     @Test
@@ -91,7 +92,7 @@ class TicketServiceImplTest {
         assertThrows(NullPointerException.class,
                 () -> ticketService.purchaseTickets(1L,
                         new TicketTypeRequest(null, 1),
-                        new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 1)));
+                        new TicketTypeRequest(TicketType.CHILD, 1)));
     }
 
 //    ------------- Happy Paths --------------
@@ -99,48 +100,48 @@ class TicketServiceImplTest {
     @Test
     void purchaseTickets_shouldNotThrowWhenAccountIdGraterThanZero() {
         assertDoesNotThrow(() -> ticketService.purchaseTickets(1L,
-                new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 1)));
+                new TicketTypeRequest(TicketType.ADULT, 1)));
     }
 
     @Test
     void purchaseTickets_shouldNotThrowWhenValidAdultTicket() {
         assertDoesNotThrow(() -> ticketService.purchaseTickets(1L,
-                new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 1)));
+                new TicketTypeRequest(TicketType.ADULT, 1)));
     }
 
     @Test
     void purchaseTickets_shouldNotThrowWhenValidAdultAndChildTickets() {
         assertDoesNotThrow(() -> ticketService.purchaseTickets(1L,
-                new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 2),
-                new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 3)));
+                new TicketTypeRequest(TicketType.ADULT, 2),
+                new TicketTypeRequest(TicketType.CHILD, 3)));
     }
 
     @Test
     void purchaseTickets_shouldNotThrowWhenValidAdultAndInfantTickets() {
         assertDoesNotThrow(() -> ticketService.purchaseTickets(1L,
-                new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 2),
-                new TicketTypeRequest(TicketTypeRequest.Type.INFANT, 3)));
+                new TicketTypeRequest(TicketType.ADULT, 2),
+                new TicketTypeRequest(TicketType.INFANT, 3)));
     }
 
     @Test
     void purchaseTickets_shouldNotThrowWhenValidAdultChildAndInfantTickets() {
         assertDoesNotThrow(() -> ticketService.purchaseTickets(1L,
-                new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 2),
-                new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 3),
-                new TicketTypeRequest(TicketTypeRequest.Type.INFANT, 1)));
+                new TicketTypeRequest(TicketType.ADULT, 2),
+                new TicketTypeRequest(TicketType.CHILD, 3),
+                new TicketTypeRequest(TicketType.INFANT, 1)));
     }
 
     @Test
     void purchaseTickets_shouldNoThrowWhenTotalTicketsLessThanOrEqual25() {
         assertDoesNotThrow(() -> ticketService.purchaseTickets(1L,
-                new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 15),
-                new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 5),
-                new TicketTypeRequest(TicketTypeRequest.Type.INFANT, 5)));
+                new TicketTypeRequest(TicketType.ADULT, 15),
+                new TicketTypeRequest(TicketType.CHILD, 5),
+                new TicketTypeRequest(TicketType.INFANT, 5)));
     }
 
     @Test
     void purchaseTickets_shouldCalculateCorrectAmountAndSeatsForAdultTickets() {
-        TicketTypeRequest adultTicket = new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 2);
+        TicketTypeRequest adultTicket = new TicketTypeRequest(TicketType.ADULT, 2);
 
         ticketService.purchaseTickets(999L, adultTicket);
 
@@ -150,8 +151,8 @@ class TicketServiceImplTest {
 
     @Test
     void purchaseTickets_shouldCalculateCorrectAmountAndSeatsForAdultAndChildTickets() {
-        TicketTypeRequest adultTicket = new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 2);
-        TicketTypeRequest childTicket = new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 1);
+        TicketTypeRequest adultTicket = new TicketTypeRequest(TicketType.ADULT, 2);
+        TicketTypeRequest childTicket = new TicketTypeRequest(TicketType.CHILD, 1);
 
         ticketService.purchaseTickets(999L, adultTicket, childTicket);
 
@@ -161,8 +162,8 @@ class TicketServiceImplTest {
 
     @Test
     void purchaseTickets_shouldCalculateCorrectAmountAndSeatsForAdultAndInfantTickets() {
-        TicketTypeRequest adultTicket = new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 2);
-        TicketTypeRequest infantTicket = new TicketTypeRequest(TicketTypeRequest.Type.INFANT, 1);
+        TicketTypeRequest adultTicket = new TicketTypeRequest(TicketType.ADULT, 2);
+        TicketTypeRequest infantTicket = new TicketTypeRequest(TicketType.INFANT, 1);
 
         ticketService.purchaseTickets(999L, adultTicket, infantTicket);
 
@@ -172,9 +173,9 @@ class TicketServiceImplTest {
 
     @Test
     void purchaseTickets_shouldCalculateCorrectAmountAndSeatsForAdultChildAndInfantTickets() {
-        TicketTypeRequest adultTicket = new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 2);
-        TicketTypeRequest childTicket = new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 1);
-        TicketTypeRequest infantTicket = new TicketTypeRequest(TicketTypeRequest.Type.INFANT, 1);
+        TicketTypeRequest adultTicket = new TicketTypeRequest(TicketType.ADULT, 2);
+        TicketTypeRequest childTicket = new TicketTypeRequest(TicketType.CHILD, 1);
+        TicketTypeRequest infantTicket = new TicketTypeRequest(TicketType.INFANT, 1);
 
         ticketService.purchaseTickets(999L, adultTicket, childTicket, infantTicket);
 
