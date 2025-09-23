@@ -3,16 +3,25 @@ package uk.gov.dwp.uc.pairtest;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import thirdparty.paymentgateway.TicketPaymentService;
+import thirdparty.seatbooking.SeatReservationService;
 import uk.gov.dwp.uc.pairtest.domain.TicketTypeRequest;
 import uk.gov.dwp.uc.pairtest.exception.InvalidPurchaseException;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class TicketServiceImplTest {
+
+    private TicketPaymentService ticketPaymentService;
+    private SeatReservationService seatReservationService;
 
     private TicketService ticketService;
 
     @BeforeEach
     void setUp() {
+        ticketPaymentService = Mockito.mock(TicketPaymentService.class);
+        seatReservationService = Mockito.mock(SeatReservationService.class);
         ticketService = new TicketServiceImpl();
     }
 
@@ -128,5 +137,54 @@ class TicketServiceImplTest {
                 new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 5),
                 new TicketTypeRequest(TicketTypeRequest.Type.INFANT, 5)));
     }
+
+    @Test
+    void purchaseTickets_shouldCalculateCorrectAmountAndSeatsForAdultTickets() {
+        TicketTypeRequest adultTicket = new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 2);
+
+        ticketService.purchaseTickets(999L, adultTicket);
+
+        verify(ticketPaymentService, times(1)).makePayment(999L, 50);
+        verify(seatReservationService, times(1)).reserveSeat(999L, 2);
+        verifyNoInteractions(ticketPaymentService, seatReservationService);
+    }
+
+    @Test
+    void purchaseTickets_shouldCalculateCorrectAmountAndSeatsForAdultAndChildTickets() {
+        TicketTypeRequest adultTicket = new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 2);
+        TicketTypeRequest childTicket = new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 1);
+
+        ticketService.purchaseTickets(999L, adultTicket, childTicket);
+
+        verify(ticketPaymentService, times(1)).makePayment(999L, 65);
+        verify(seatReservationService, times(1)).reserveSeat(999L, 3);
+        verifyNoInteractions(ticketPaymentService, seatReservationService);
+    }
+
+    @Test
+    void purchaseTickets_shouldCalculateCorrectAmountAndSeatsForAdultAndInfantTickets() {
+        TicketTypeRequest adultTicket = new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 2);
+        TicketTypeRequest infantTicket = new TicketTypeRequest(TicketTypeRequest.Type.INFANT, 1);
+
+        ticketService.purchaseTickets(999L, adultTicket, infantTicket);
+
+        verify(ticketPaymentService, times(1)).makePayment(999L, 50);
+        verify(seatReservationService, times(1)).reserveSeat(999L, 2);
+        verifyNoInteractions(ticketPaymentService, seatReservationService);
+    }
+
+    @Test
+    void purchaseTickets_shouldCalculateCorrectAmountAndSeatsForAdultChildAndInfantTickets() {
+        TicketTypeRequest adultTicket = new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 2);
+        TicketTypeRequest childTicket = new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 1);
+        TicketTypeRequest infantTicket = new TicketTypeRequest(TicketTypeRequest.Type.INFANT, 1);
+
+        ticketService.purchaseTickets(999L, adultTicket, childTicket, infantTicket);
+
+        verify(ticketPaymentService, times(1)).makePayment(999L, 65);
+        verify(seatReservationService, times(1)).reserveSeat(999L, 3);
+        verifyNoInteractions(ticketPaymentService, seatReservationService);
+    }
+
 
 }
