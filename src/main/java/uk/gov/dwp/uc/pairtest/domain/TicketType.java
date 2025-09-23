@@ -13,10 +13,10 @@ public enum TicketType {
         this.seatsPerTicket = seatsPerTicket;
     }
 
-    public int getPriceInPence() {
+    public int priceInPence() {
         return priceInPence;
     }
-    public int getSeatsPerTicket() {
+    public int seatsPerTicket() {
         return seatsPerTicket;
     }
 }
