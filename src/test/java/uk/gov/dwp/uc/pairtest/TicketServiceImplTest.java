@@ -20,7 +20,7 @@ class TicketServiceImplTest {
     void tearDown() {
     }
 
-//   ------------- Invalid Paths --------------
+//   ------------- Invalid Requests --------------
 
     @Test
     void purchaseTickets_shouldThrowWhenAccountIdLessThanOrEqualToZero() {
@@ -84,4 +84,43 @@ class TicketServiceImplTest {
                         new TicketTypeRequest(null, 1),
                         new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 1)));
     }
+
+//    ------------- Happy Paths --------------
+
+    @Test
+    void purchaseTickets_shouldNotThrowWhenValidAdultTicket() {
+        assertDoesNotThrow(() -> ticketService.purchaseTickets(1L,
+                new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 1)));
+    }
+
+    @Test
+    void purchaseTickets_shouldNotThrowWhenValidAdultAndChildTickets() {
+        assertDoesNotThrow(() -> ticketService.purchaseTickets(1L,
+                new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 2),
+                new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 3)));
+    }
+
+    @Test
+    void purchaseTickets_shouldNotThrowWhenValidAdultAndInfantTickets() {
+        assertDoesNotThrow(() -> ticketService.purchaseTickets(1L,
+                new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 2),
+                new TicketTypeRequest(TicketTypeRequest.Type.INFANT, 3)));
+    }
+
+    @Test
+    void purchaseTickets_shouldNotThrowWhenValidAdultChildAndInfantTickets() {
+        assertDoesNotThrow(() -> ticketService.purchaseTickets(1L,
+                new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 2),
+                new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 3),
+                new TicketTypeRequest(TicketTypeRequest.Type.INFANT, 1)));
+    }
+
+    @Test
+    void purchaseTickets_shouldNoThrowWhenTotalTicketsLessThanOrEqual25() {
+        assertDoesNotThrow(() -> ticketService.purchaseTickets(1L,
+                new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 15),
+                new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 5),
+                new TicketTypeRequest(TicketTypeRequest.Type.INFANT, 5)));
+    }
+
 }
