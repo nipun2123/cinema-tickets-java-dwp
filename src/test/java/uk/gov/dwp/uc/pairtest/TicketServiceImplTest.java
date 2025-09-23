@@ -13,7 +13,7 @@ class TicketServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        this.ticketService = new TicketServiceImpl();
+        ticketService = new TicketServiceImpl();
     }
 
     @AfterEach
@@ -86,6 +86,12 @@ class TicketServiceImplTest {
     }
 
 //    ------------- Happy Paths --------------
+
+    @Test
+    void purchaseTickets_shouldNotThrowWhenAccountIdGraterThanZero() {
+        assertDoesNotThrow(() -> ticketService.purchaseTickets(1L,
+                new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 1)));
+    }
 
     @Test
     void purchaseTickets_shouldNotThrowWhenValidAdultTicket() {
