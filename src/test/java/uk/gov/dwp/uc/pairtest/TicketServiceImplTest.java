@@ -71,7 +71,7 @@ class TicketServiceImplTest {
 
     @Test
     void purchaseTickets_shouldThrowWhenTicketCountsAreNegative() {
-        assertThrows(InvalidPurchaseException.class,
+        assertThrows(IllegalArgumentException.class,
                 () -> ticketService.purchaseTickets(1L,
                         new TicketTypeRequest(TicketTypeRequest.Type.ADULT, -1),
                         new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 1)));
@@ -79,7 +79,7 @@ class TicketServiceImplTest {
 
     @Test
     void purchaseTickets_shouldThrowWhenTicketTypeIsNull() {
-        assertThrows(InvalidPurchaseException.class,
+        assertThrows(NullPointerException.class,
                 () -> ticketService.purchaseTickets(1L,
                         new TicketTypeRequest(null, 1),
                         new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 1)));

@@ -38,16 +38,16 @@ public class TicketServiceImpl implements TicketService {
             if (request == null) {
                 throw new InvalidPurchaseException();
             }
-            if (request.getTicketType() == null) {
+            if (request.type() == null) {
                 throw new InvalidPurchaseException();
             }
-            if (request.getNoOfTickets() < 0) {
+            if (request.noOfTickets() < 0) {
                 throw new InvalidPurchaseException();
             }
 
         });
 
-        int totalTicketCount = Arrays.stream(ticketTypeRequests).mapToInt(TicketTypeRequest::getNoOfTickets).sum();
+        int totalTicketCount = Arrays.stream(ticketTypeRequests).mapToInt(TicketTypeRequest::noOfTickets).sum();
 
         if (totalTicketCount == 0) {
             throw new InvalidPurchaseException();
@@ -61,7 +61,7 @@ public class TicketServiceImpl implements TicketService {
     private static void validateBusinessRules(TicketTypeRequest[] ticketTypeRequests) {
 
         if (Arrays.stream(ticketTypeRequests)
-                .noneMatch(request -> request.getTicketType() == TicketTypeRequest.Type.ADULT && request.getNoOfTickets() > 0)) {
+                .noneMatch(request -> request.type() == TicketTypeRequest.Type.ADULT && request.noOfTickets() > 0)) {
             throw new InvalidPurchaseException();
         }
 
