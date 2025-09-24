@@ -36,15 +36,20 @@ public final class TicketServiceImpl implements TicketService {
     @Override
     public void purchaseTickets(Long accountId, TicketTypeRequest... ticketTypeRequests) throws InvalidPurchaseException {
 
+        // validate the accountId
         validateAccountDetails(accountId);
 
+        // validate the ticketTypeRequests and aggregate counts into a map
         Map<TicketType, Integer> ticketCountMap = validateAndAggregateTicketDetails(ticketTypeRequests);
 
+        // validate business rules
         validateBusinessRules(ticketCountMap);
 
+        // calculate total amount and seats to allocate
         int totalAmountInPence = calculateTotalAmountInPence(ticketCountMap);
         int totalSeatsToAllocate = calculateTotalSeatsToAllocate(ticketCountMap);
 
+        // interact with external services to make payment and reserve seats
         ticketPaymentService.makePayment(accountId, totalAmountInPence);
         seatReservationService.reserveSeat(accountId, totalSeatsToAllocate);
     }
@@ -60,6 +65,7 @@ public final class TicketServiceImpl implements TicketService {
      * @throws InvalidPurchaseException if the account ID is null or less than or equal to 0
      */
     private static void validateAccountDetails(Long accountId) {
+
         if (accountId == null || accountId <= 0) {
             throw new InvalidPurchaseException("Invalid accountId");
         }
@@ -73,6 +79,7 @@ public final class TicketServiceImpl implements TicketService {
      * @throws InvalidPurchaseException if any validation rule is violated
      */
     private static Map<TicketType, Integer> validateAndAggregateTicketDetails(TicketTypeRequest[] ticketTypeRequests) {
+
         if (ticketTypeRequests == null || ticketTypeRequests.length == 0) {
             throw new InvalidPurchaseException("At least one TicketTypeRequest must be provided");
         }
@@ -147,6 +154,7 @@ public final class TicketServiceImpl implements TicketService {
      */
     private static int calculateTotalAmountInPence(Map<TicketType, Integer> ticketCountMap) {
 
+        // Totals are accumulated in long and used Math.toIntExact to fails fast if future changes exceed int range
         long sum = ticketCountMap.entrySet().stream()
                 .mapToLong(entry -> (long) entry.getValue() * entry.getKey().priceInPence())
                 .sum();
@@ -165,6 +173,7 @@ public final class TicketServiceImpl implements TicketService {
      */
     private static int calculateTotalSeatsToAllocate(Map<TicketType, Integer> ticketCountMap) {
 
+        // Totals are accumulated in long and used Math.toIntExact to fails fast if future changes exceed int range
         long sum = ticketCountMap.entrySet().stream()
                 .mapToLong(entry -> (long) entry.getValue() * entry.getKey().seatsPerTicket())
                 .sum();
