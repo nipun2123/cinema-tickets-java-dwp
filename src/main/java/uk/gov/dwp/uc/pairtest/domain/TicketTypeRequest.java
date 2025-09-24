@@ -1,29 +1,16 @@
 package uk.gov.dwp.uc.pairtest.domain;
 
+import java.util.Objects;
+
 /**
  * Immutable Object
  */
 
-public class TicketTypeRequest {
+public record TicketTypeRequest(TicketType type, int noOfTickets) {
 
-    private int noOfTickets;
-    private Type type;
-
-    public TicketTypeRequest(Type type, int noOfTickets) {
-        this.type = type;
-        this.noOfTickets = noOfTickets;
-    }
-
-    public int getNoOfTickets() {
-        return noOfTickets;
-    }
-
-    public Type getTicketType() {
-        return type;
-    }
-
-    public enum Type {
-        ADULT, CHILD , INFANT
+    public TicketTypeRequest{
+        Objects.requireNonNull(type, "Type must not be null");
+        if( noOfTickets < 0) throw new IllegalArgumentException("noOfTickets must be >= 0");
     }
 
 }
